@@ -104,6 +104,8 @@ def load_case(path: Path | str | None = None) -> Case:
         raise ValueError("geometry diameter and length must be positive")
     c.area = math.pi * c.diameter ** 2 / 4.0
     c.pressure = float(raw["operating"]["pressure_Pa"])
+    if c.pressure <= 0:
+        raise ValueError("operating pressure must be positive")
 
     # ---- inlet gas: combine primary and secondary into one plug-flow inlet.
     # NOTE(mixing): this is the central Tier-1 approximation. A real

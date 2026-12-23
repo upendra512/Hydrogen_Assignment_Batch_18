@@ -33,6 +33,11 @@ def test_case_rejects_nonpositive_geometry(tmp_path):
         load_modified_case(tmp_path, lambda raw: raw["geometry"].update(diameter_m=0))
 
 
+def test_case_rejects_nonpositive_pressure(tmp_path):
+    with pytest.raises(ValueError, match="operating pressure must be positive"):
+        load_modified_case(tmp_path, lambda raw: raw["operating"].update(pressure_Pa=-1))
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
