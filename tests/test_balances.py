@@ -43,6 +43,22 @@ def test_case_rejects_nonpositive_inlet_flow(tmp_path):
         load_modified_case(tmp_path, lambda raw: raw["inlets"]["primary"].update(mass_flow_g_s=0))
 
 
+@pytest.mark.parametrize(
+    ("composition", "message"),
+    [
+        ({"O2": 0.9}, "must sum to one"),
+        ({"O2": 1.1, "N2": -0.1}, "cannot be negative"),
+        ({"unknown": 1.0}, "contains unknown species"),
+    ],
+)
+def test_case_rejects_invalid_inlet_compositions(tmp_path, composition, message):
+    def update(raw):
+        raw["inlets"]["primary"]["composition_mol_frac"] = composition
+
+    with pytest.raises(ValueError, match=message):
+        load_modified_case(tmp_path, update)
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0

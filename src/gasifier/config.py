@@ -124,6 +124,13 @@ def load_case(path: Path | str | None = None) -> Case:
         if mdot <= 0:
             raise ValueError(f"{key} inlet mass flow must be positive")
         x = s["composition_mol_frac"]
+        unknown = set(x) - set(SPECIES)
+        if unknown:
+            raise ValueError(f"{key} inlet contains unknown species: {', '.join(sorted(unknown))}")
+        if any(float(frac) < 0 for frac in x.values()):
+            raise ValueError(f"{key} inlet mole fractions cannot be negative")
+        if not math.isclose(sum(float(frac) for frac in x.values()), 1.0, abs_tol=1e-6):
+            raise ValueError(f"{key} inlet mole fractions must sum to one")
         mw = sum(x[sp] * SPECIES[sp].mw for sp in x)
         n_total = mdot / mw
         for sp, frac in x.items():
