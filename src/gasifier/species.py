@@ -28,6 +28,7 @@ TODO(thermo) — a good week-3 upgrade, owned by the chemistry lead:
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 R_UNIVERSAL = 8.314462618  # J/(mol K)
@@ -93,6 +94,10 @@ def h_gas_mixture(n: dict, T: float) -> float:
 
 def mixture_mw(x: dict) -> float:
     """Mixture molar mass [kg/mol] from mole fractions x."""
+    if not x or any(float(fraction) < 0 for fraction in x.values()):
+        raise ValueError("mole fractions must be nonempty and nonnegative")
+    if not math.isclose(sum(float(fraction) for fraction in x.values()), 1.0, abs_tol=1e-6):
+        raise ValueError("mole fractions must sum to one")
     return sum(x[name] * SPECIES[name].mw for name in x)
 
 
