@@ -64,6 +64,11 @@ def test_case_rejects_nonpositive_inlet_temperature(tmp_path):
         load_modified_case(tmp_path, lambda raw: raw["inlets"]["secondary"].update(temperature_K=0))
 
 
+def test_case_rejects_nonpositive_fuel_feed(tmp_path):
+    with pytest.raises(ValueError, match="fuel feed rate must be positive"):
+        load_modified_case(tmp_path, lambda raw: raw["fuel"].update(feed_rate_kg_s=-0.1))
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0

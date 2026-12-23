@@ -155,6 +155,8 @@ def load_case(path: Path | str | None = None) -> Case:
             "do not silently substitute an estimated feed rate."
         )
     c.coal_feed = float(feed)
+    if c.coal_feed <= 0:
+        raise ValueError("fuel feed rate must be positive")
 
     c.m_ash = c.coal_feed * prox["ash"] / 100.0
     c.m_moisture = c.coal_feed * prox["moisture"] / 100.0
