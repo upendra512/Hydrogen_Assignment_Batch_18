@@ -184,6 +184,8 @@ def load_case(path: Path | str | None = None) -> Case:
     p = f["particles"]
     c.dp = float(p["mean_diameter_um"]) * 1e-6
     c.rho_p = float(p["density_kg_m3"])
+    if c.dp <= 0 or c.rho_p <= 0:
+        raise ValueError("particle diameter and density must be positive")
     m_particle = c.rho_p * math.pi / 6.0 * c.dp ** 3
     c.n_particles = c.coal_feed / m_particle
 

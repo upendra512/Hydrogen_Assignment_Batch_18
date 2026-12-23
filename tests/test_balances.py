@@ -85,6 +85,14 @@ def test_case_rejects_unbalanced_ultimate_analysis(tmp_path):
         )
 
 
+def test_case_rejects_nonphysical_particle_properties(tmp_path):
+    with pytest.raises(ValueError, match="particle diameter and density must be positive"):
+        load_modified_case(
+            tmp_path,
+            lambda raw: raw["fuel"]["particles"].update(density_kg_m3=0),
+        )
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
