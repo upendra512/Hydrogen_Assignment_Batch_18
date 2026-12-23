@@ -147,6 +147,10 @@ def load_case(path: Path | str | None = None) -> Case:
     f = raw["fuel"]
     prox = f["proximate_wt_pct"]
     ult = f["ultimate_wt_pct"]
+    if any(float(value) < 0 for value in prox.values()):
+        raise ValueError("proximate analysis cannot contain negative fractions")
+    if not math.isclose(sum(float(value) for value in prox.values()), 100.0, abs_tol=0.1):
+        raise ValueError("proximate analysis must sum to 100 wt%")
 
     feed = f.get("feed_rate_kg_s")
     if feed is None:

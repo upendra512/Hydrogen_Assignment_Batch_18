@@ -69,6 +69,14 @@ def test_case_rejects_nonpositive_fuel_feed(tmp_path):
         load_modified_case(tmp_path, lambda raw: raw["fuel"].update(feed_rate_kg_s=-0.1))
 
 
+def test_case_rejects_unbalanced_proximate_analysis(tmp_path):
+    with pytest.raises(ValueError, match="proximate analysis must sum to 100 wt%"):
+        load_modified_case(
+            tmp_path,
+            lambda raw: raw["fuel"]["proximate_wt_pct"].update(ash=0),
+        )
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
