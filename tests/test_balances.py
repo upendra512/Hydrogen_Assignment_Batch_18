@@ -4,7 +4,11 @@ These are not decoration. They are the guard rail that stops a chemistry edit
 silently breaking conservation. Keep them green.
 """
 import sys
+import copy
 from pathlib import Path
+
+import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -12,6 +16,21 @@ from gasifier import postprocess as pp
 from gasifier import reactor_1d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
+
+
+def load_modified_case(tmp_path, update):
+    with open(Path(__file__).resolve().parents[1] / "case" / "byu_case.yaml", encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh)
+    modified = copy.deepcopy(raw)
+    update(modified)
+    case_path = tmp_path / "case.yaml"
+    case_path.write_text(yaml.safe_dump(modified), encoding="utf-8")
+    return load_case(case_path)
+
+
+def test_case_rejects_nonpositive_geometry(tmp_path):
+    with pytest.raises(ValueError, match="geometry diameter and length must be positive"):
+        load_modified_case(tmp_path, lambda raw: raw["geometry"].update(diameter_m=0))
 
 
 def test_case_loads():

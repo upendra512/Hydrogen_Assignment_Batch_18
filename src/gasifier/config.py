@@ -100,6 +100,8 @@ def load_case(path: Path | str | None = None) -> Case:
     g = raw["geometry"]
     c.diameter = float(g["diameter_m"])
     c.length = float(g["length_m"])
+    if c.diameter <= 0 or c.length <= 0:
+        raise ValueError("geometry diameter and length must be positive")
     c.area = math.pi * c.diameter ** 2 / 4.0
     c.pressure = float(raw["operating"]["pressure_Pa"])
 
