@@ -193,6 +193,8 @@ def load_case(path: Path | str | None = None) -> Case:
     if hhv_mj is None:
         hhv_mj = channiwala_hhv(ult["C"], ult["H"], ult["O"], ult["N"], ult["S"])
     c.hhv_daf = float(hhv_mj) * 1e6
+    if c.hhv_daf <= 0:
+        raise ValueError("fuel HHV must be positive")
     c.hf_coal = coal_formation_enthalpy(
         c.hhv_daf, ult["C"] / 100.0, ult["H"] / 100.0
     )

@@ -93,6 +93,11 @@ def test_case_rejects_nonphysical_particle_properties(tmp_path):
         )
 
 
+def test_case_rejects_nonpositive_heating_value(tmp_path):
+    with pytest.raises(ValueError, match="fuel HHV must be positive"):
+        load_modified_case(tmp_path, lambda raw: raw["fuel"].update(hhv_MJ_per_kg=0))
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
