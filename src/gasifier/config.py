@@ -151,6 +151,13 @@ def load_case(path: Path | str | None = None) -> Case:
         raise ValueError("proximate analysis cannot contain negative fractions")
     if not math.isclose(sum(float(value) for value in prox.values()), 100.0, abs_tol=0.1):
         raise ValueError("proximate analysis must sum to 100 wt%")
+    required_elements = {"C", "H", "O", "N", "S"}
+    if set(ult) != required_elements:
+        raise ValueError("ultimate analysis must define exactly C, H, O, N, and S")
+    if any(float(value) < 0 for value in ult.values()):
+        raise ValueError("ultimate analysis cannot contain negative fractions")
+    if not math.isclose(sum(float(value) for value in ult.values()), 100.0, abs_tol=0.1):
+        raise ValueError("ultimate analysis must sum to 100 wt%")
 
     feed = f.get("feed_rate_kg_s")
     if feed is None:

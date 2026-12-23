@@ -77,6 +77,14 @@ def test_case_rejects_unbalanced_proximate_analysis(tmp_path):
         )
 
 
+def test_case_rejects_unbalanced_ultimate_analysis(tmp_path):
+    with pytest.raises(ValueError, match="ultimate analysis must sum to 100 wt%"):
+        load_modified_case(
+            tmp_path,
+            lambda raw: raw["fuel"]["ultimate_wt_pct"].update(O=0),
+        )
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
