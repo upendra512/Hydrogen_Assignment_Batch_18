@@ -59,6 +59,11 @@ def test_case_rejects_invalid_inlet_compositions(tmp_path, composition, message)
         load_modified_case(tmp_path, update)
 
 
+def test_case_rejects_nonpositive_inlet_temperature(tmp_path):
+    with pytest.raises(ValueError, match="secondary inlet temperature must be positive"):
+        load_modified_case(tmp_path, lambda raw: raw["inlets"]["secondary"].update(temperature_K=0))
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0

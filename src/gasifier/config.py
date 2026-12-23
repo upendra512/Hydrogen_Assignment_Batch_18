@@ -135,8 +135,11 @@ def load_case(path: Path | str | None = None) -> Case:
         n_total = mdot / mw
         for sp, frac in x.items():
             moles[sp] = moles.get(sp, 0.0) + n_total * frac
+        temperature = float(s["temperature_K"])
+        if temperature <= 0:
+            raise ValueError(f"{key} inlet temperature must be positive")
         total_mass += mdot
-        T_weighted += mdot * float(s["temperature_K"])
+        T_weighted += mdot * temperature
     c.inlet_moles = moles
     c.inlet_T = T_weighted / total_mass
 
