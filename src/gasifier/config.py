@@ -121,6 +121,8 @@ def load_case(path: Path | str | None = None) -> Case:
     for key in ("primary", "secondary"):
         s = inl[key]
         mdot = float(s["mass_flow_g_s"]) / 1000.0  # kg/s
+        if mdot <= 0:
+            raise ValueError(f"{key} inlet mass flow must be positive")
         x = s["composition_mol_frac"]
         mw = sum(x[sp] * SPECIES[sp].mw for sp in x)
         n_total = mdot / mw
