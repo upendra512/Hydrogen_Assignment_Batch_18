@@ -16,7 +16,7 @@ from gasifier import postprocess as pp
 from gasifier import reactor_1d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
-from gasifier.species import mixture_mw
+from gasifier.species import gas_density, mixture_mw
 
 
 def load_modified_case(tmp_path, update):
@@ -102,6 +102,11 @@ def test_case_rejects_nonpositive_heating_value(tmp_path):
 def test_mixture_mw_rejects_unscaled_fractions():
     with pytest.raises(ValueError, match="mole fractions must sum to one"):
         mixture_mw({"O2": 0.5, "N2": 0.4})
+
+
+def test_gas_density_rejects_nonphysical_state():
+    with pytest.raises(ValueError, match="pressure, temperature, and molecular weight must be positive"):
+        gas_density(101325, 0, 0.028)
 
 
 def test_case_loads():
