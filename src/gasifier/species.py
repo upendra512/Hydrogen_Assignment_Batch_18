@@ -83,6 +83,8 @@ CP_ASH = 900.0      # J/(kg K)
 
 def h_species(name: str, T: float) -> float:
     """Molar enthalpy [J/mol] of a gas species at temperature T [K]."""
+    if T <= 0:
+        raise ValueError("species temperature must be positive")
     s = SPECIES[name]
     return s.hf298 + s.cp * (T - T_REF)
 
