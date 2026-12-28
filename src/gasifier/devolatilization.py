@@ -66,6 +66,8 @@ E2_J_PER_MOL = E2 / 1000.0
 
 def devol_rate_constants(Tp: float) -> tuple:
     """Return (k1, k2) in 1/s at particle temperature Tp [K]."""
+    if not math.isfinite(Tp) or Tp <= 0:
+        raise ValueError("particle temperature must be positive and finite")
     Tp = max(Tp, 300.0)  # guard: exp() of a silly number kills the integrator
     k1 = A1 * math.exp(-E1_J_PER_MOL / (R * Tp))
     k2 = A2 * math.exp(-E2_J_PER_MOL / (R * Tp))

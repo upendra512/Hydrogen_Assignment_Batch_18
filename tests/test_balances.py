@@ -114,6 +114,13 @@ def test_species_enthalpy_rejects_nonphysical_temperature():
         h_species("O2", -1)
 
 
+def test_devolatilization_rejects_nonphysical_temperature():
+    with pytest.raises(ValueError, match="particle temperature must be positive and finite"):
+        devol.devol_rate_constants(0)
+    with pytest.raises(ValueError, match="particle temperature must be positive and finite"):
+        devol.devol_rate_constants(float("nan"))
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
