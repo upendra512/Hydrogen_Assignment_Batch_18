@@ -190,7 +190,11 @@ def partition(dm_daf: float, dm_char: float, y: dict) -> dict:
     design into the discretisation, not something you check at the end and
     hope for.
     """
-    if dm_daf <= 0.0:
+    if not math.isfinite(dm_daf) or dm_daf < 0:
+        raise ValueError("devolatilising mass must be nonnegative and finite")
+    if not math.isfinite(dm_char) or dm_char < 0 or dm_char > dm_daf:
+        raise ValueError("char mass must lie between zero and devolatilising mass")
+    if dm_daf == 0.0:
         return {"gases": {}, "soot_C_kg": 0.0}
 
     # elements leaving the raw coal

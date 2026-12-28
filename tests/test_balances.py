@@ -126,6 +126,14 @@ def test_devolatilization_rejects_negative_remaining_mass():
         devol.devol_mass_rate(-1e-6, 1200)
 
 
+def test_volatile_partition_rejects_impossible_mass_splits():
+    fractions = {"C": 0.7, "H": 0.1, "O": 0.15, "N": 0.05}
+    with pytest.raises(ValueError, match="devolatilising mass must be nonnegative"):
+        devol.partition(-1.0, 0.0, fractions)
+    with pytest.raises(ValueError, match="char mass must lie between"):
+        devol.partition(1.0, 1.1, fractions)
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
