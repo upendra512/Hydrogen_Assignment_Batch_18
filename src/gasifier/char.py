@@ -90,12 +90,16 @@ C_DIFFUSION = 5.0e-12  # Mularski & Modlinski (2021), Equation (3), C_i.
 
 def diffusion_coefficient(Tg: float, Tp: float, dp: float) -> float:
     """k_d — the diffusion rate coefficient [kg/(m2 s Pa)]."""
+    if not all(math.isfinite(value) and value > 0 for value in (Tg, Tp, dp)):
+        raise ValueError("gas temperature, particle temperature, and diameter must be positive and finite")
     T_film = 0.5 * (Tg + Tp)
-    return C_DIFFUSION * (T_film ** 0.75) / max(dp, 1e-9)
+    return C_DIFFUSION * (T_film ** 0.75) / dp
 
 
 def kinetic_coefficient(reaction: str, Tp: float) -> float:
     """k_s — the surface kinetic rate coefficient [kg/(m2 s Pa)]."""
+    if not math.isfinite(Tp) or Tp <= 0:
+        raise ValueError("particle temperature must be positive and finite")
     rx = CHAR_REACTIONS[reaction]
     Tp = max(Tp, 300.0)
     return rx["A"] * (Tp ** rx["beta"]) * math.exp(-rx["E"] / (R * Tp))

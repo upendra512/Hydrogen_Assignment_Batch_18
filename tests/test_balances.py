@@ -13,6 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gasifier import postprocess as pp
+from gasifier import char
 from gasifier import reactor_1d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
@@ -132,6 +133,13 @@ def test_volatile_partition_rejects_impossible_mass_splits():
         devol.partition(-1.0, 0.0, fractions)
     with pytest.raises(ValueError, match="char mass must lie between"):
         devol.partition(1.0, 1.1, fractions)
+
+
+def test_char_kinetics_reject_nonphysical_particle_states():
+    with pytest.raises(ValueError, match="diameter must be positive and finite"):
+        char.diffusion_coefficient(1200, 1000, 0)
+    with pytest.raises(ValueError, match="particle temperature must be positive and finite"):
+        char.kinetic_coefficient("C_O2", -1)
 
 
 def test_case_loads():
