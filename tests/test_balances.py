@@ -121,6 +121,11 @@ def test_devolatilization_rejects_nonphysical_temperature():
         devol.devol_rate_constants(float("nan"))
 
 
+def test_devolatilization_rejects_negative_remaining_mass():
+    with pytest.raises(ValueError, match="raw-coal mass must be nonnegative and finite"):
+        devol.devol_mass_rate(-1e-6, 1200)
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0

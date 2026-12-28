@@ -87,6 +87,8 @@ def devol_mass_rate(m_raw_remaining: float, Tp: float) -> tuple:
     (dm_volatiles_dt, dm_char_formed_dt) both in kg/s per second of residence,
     i.e. rates to be multiplied by dt (or dz/u) by the caller.
     """
+    if not math.isfinite(m_raw_remaining) or m_raw_remaining < 0:
+        raise ValueError("remaining raw-coal mass must be nonnegative and finite")
     k1, k2 = devol_rate_constants(Tp)
     total = (k1 + k2) * m_raw_remaining
     volatiles = (ALPHA1 * k1 + ALPHA2 * k2) * m_raw_remaining
