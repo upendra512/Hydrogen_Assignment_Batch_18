@@ -265,6 +265,19 @@ def errors_against_experiment(model_z, model_x, exp_z, exp_x) -> dict:
     reports errors in percentage points, matching the reference paper's
     Table 8 convention (not relative percentage error).
     """
+    model_z = np.asarray(model_z, dtype=float)
+    model_x = np.asarray(model_x, dtype=float)
+    exp_z = np.asarray(exp_z, dtype=float)
+    exp_x = np.asarray(exp_x, dtype=float)
+    arrays = (model_z, model_x, exp_z, exp_x)
+    if any(array.ndim != 1 or array.size == 0 for array in arrays):
+        raise ValueError("validation inputs must be nonempty one-dimensional arrays")
+    if model_z.size != model_x.size or exp_z.size != exp_x.size:
+        raise ValueError("validation coordinates and values must have matching lengths")
+    if not all(np.all(np.isfinite(array)) for array in arrays):
+        raise ValueError("validation inputs must contain only finite values")
+    if np.any(np.diff(model_z) <= 0):
+        raise ValueError("model coordinates must be strictly increasing")
     interp = np.interp(exp_z, model_z, model_x)
     err_pp = 100.0 * np.abs(interp - exp_x)
     return {"average_pp": float(err_pp.mean()), "max_pp": float(err_pp.max()),

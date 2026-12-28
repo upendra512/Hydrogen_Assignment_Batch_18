@@ -142,6 +142,15 @@ def test_char_kinetics_reject_nonphysical_particle_states():
         char.kinetic_coefficient("C_O2", -1)
 
 
+def test_validation_metrics_reject_malformed_series():
+    with pytest.raises(ValueError, match="matching lengths"):
+        pp.errors_against_experiment([0, 1], [0], [0], [0])
+    with pytest.raises(ValueError, match="strictly increasing"):
+        pp.errors_against_experiment([0, 0], [0, 1], [0], [0])
+    with pytest.raises(ValueError, match="finite values"):
+        pp.errors_against_experiment([0, 1], [0, float("nan")], [0], [0])
+
+
 def test_case_loads():
     c = load_case()
     assert c.area > 0
