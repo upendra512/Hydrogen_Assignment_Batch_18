@@ -41,10 +41,14 @@ class Grid2D:
 
     def __init__(self, case: Case, nr: int | None = None, nz: int | None = None):
         g = case.raw["geometry"]["grid"]
-        self.nr = int(nr or g["nr"])
-        self.nz = int(nz or g["nz"])
-        if self.nr < 2 or self.nz < 2:
-            raise ValueError("Tier 2 requires at least two cells in each direction")
+        requested_nr = nr if nr is not None else g["nr"]
+        requested_nz = nz if nz is not None else g["nz"]
+        if (not isinstance(requested_nr, (int, np.integer)) or
+                not isinstance(requested_nz, (int, np.integer)) or
+                requested_nr < 2 or requested_nz < 2):
+            raise ValueError("Tier 2 grid dimensions must be integers >= 2")
+        self.nr = int(requested_nr)
+        self.nz = int(requested_nz)
         self.R = case.diameter / 2.0
         self.L = case.length
         self.dr = self.R / self.nr

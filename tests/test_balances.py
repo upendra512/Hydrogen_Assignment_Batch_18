@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gasifier import postprocess as pp
 from gasifier import char
 from gasifier import reactor_1d
+from gasifier import reactor_2d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
 from gasifier.species import gas_density, h_species, mixture_mw
@@ -158,6 +159,12 @@ def test_case_loads():
     assert c.area > 0
     assert c.coal_feed > 0
     assert abs(sum(c.raw["inlets"]["primary"]["composition_mol_frac"].values()) - 1.0) < 1e-6
+
+
+def test_tier2_rejects_nonintegral_grid_dimensions():
+    c = load_case()
+    with pytest.raises(ValueError, match="grid dimensions must be integers"):
+        reactor_2d.Grid2D(c, nr=2.5, nz=10)
 
 
 def test_partition_conserves_elements():
