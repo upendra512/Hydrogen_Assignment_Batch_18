@@ -108,8 +108,10 @@ def test_mixture_mw_rejects_unscaled_fractions():
 
 
 def test_gas_density_rejects_nonphysical_state():
-    with pytest.raises(ValueError, match="pressure, temperature, and molecular weight must be positive"):
+    with pytest.raises(ValueError, match="pressure, temperature, and molecular weight must be positive and finite"):
         gas_density(101325, 0, 0.028)
+    with pytest.raises(ValueError, match="pressure, temperature, and molecular weight must be positive and finite"):
+        gas_density(float("inf"), 1000, 0.028)
 
 
 def test_species_enthalpy_rejects_nonphysical_temperature():

@@ -110,8 +110,8 @@ def gas_density(p: float, T: float, mw: float) -> float:
     ideal. Your Properties of Hydrogen deck makes the same point. If you ever
     move to a pressurised case (the MHI fallback), revisit this.
     """
-    if p <= 0 or T <= 0 or mw <= 0:
-        raise ValueError("pressure, temperature, and molecular weight must be positive")
+    if not all(math.isfinite(value) and value > 0 for value in (p, T, mw)):
+        raise ValueError("pressure, temperature, and molecular weight must be positive and finite")
     return p * mw / (R_UNIVERSAL * T)
 
 
