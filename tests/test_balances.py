@@ -175,6 +175,11 @@ def test_gas_reactions_reject_nonfinite_temperature():
         gas_phase.reaction_rates({}, 0)
 
 
+def test_validation_metrics_reject_out_of_range_probes():
+    with pytest.raises(ValueError, match="within model bounds"):
+        pp.errors_against_experiment([0, 1], [0, 1], [-0.1], [0])
+
+
 def test_partition_conserves_elements():
     """The volatile split must conserve C, H, O exactly at any char yield."""
     c = load_case()

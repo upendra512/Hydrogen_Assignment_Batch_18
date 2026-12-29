@@ -278,6 +278,8 @@ def errors_against_experiment(model_z, model_x, exp_z, exp_x) -> dict:
         raise ValueError("validation inputs must contain only finite values")
     if np.any(np.diff(model_z) <= 0):
         raise ValueError("model coordinates must be strictly increasing")
+    if exp_z.min() < model_z[0] or exp_z.max() > model_z[-1]:
+        raise ValueError("experimental coordinates must lie within model bounds")
     interp = np.interp(exp_z, model_z, model_x)
     err_pp = 100.0 * np.abs(interp - exp_x)
     return {"average_pp": float(err_pp.mean()), "max_pp": float(err_pp.max()),
