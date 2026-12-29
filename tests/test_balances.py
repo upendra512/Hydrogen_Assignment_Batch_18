@@ -111,8 +111,10 @@ def test_gas_density_rejects_nonphysical_state():
 
 
 def test_species_enthalpy_rejects_nonphysical_temperature():
-    with pytest.raises(ValueError, match="species temperature must be positive"):
+    with pytest.raises(ValueError, match="species temperature must be positive and finite"):
         h_species("O2", -1)
+    with pytest.raises(ValueError, match="species temperature must be positive and finite"):
+        h_species("O2", float("inf"))
 
 
 def test_devolatilization_rejects_nonphysical_temperature():
