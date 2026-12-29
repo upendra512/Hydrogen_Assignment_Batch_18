@@ -110,7 +110,9 @@ def wgs_equilibrium_constant(T: float) -> float:
     (favouring products) at low T, and below 1 above ~1200 K. If your model
     produces more H2 than equilibrium allows at 1500 K, this function is why.
     """
-    return math.exp(4577.8 / max(T, 300.0) - 4.33)
+    if not math.isfinite(T) or T <= 0:
+        raise ValueError("reaction temperature must be positive and finite")
+    return math.exp(4577.8 / T - 4.33)
 
 
 def reaction_rates(concentrations: dict, T: float) -> list:
@@ -118,6 +120,8 @@ def reaction_rates(concentrations: dict, T: float) -> list:
 
     concentrations : species -> kmol/m3
     """
+    if not math.isfinite(T) or T <= 0:
+        raise ValueError("reaction temperature must be positive and finite")
     rates = []
     for rx in REACTIONS:
         k = rx["A"] * math.exp(-rx["E"] / (R * max(T, 300.0)))

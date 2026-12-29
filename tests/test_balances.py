@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gasifier import postprocess as pp
 from gasifier import char
+from gasifier import gas_phase
 from gasifier import reactor_1d
 from gasifier import reactor_2d
 from gasifier.config import load_case
@@ -165,6 +166,13 @@ def test_tier2_rejects_nonintegral_grid_dimensions():
     c = load_case()
     with pytest.raises(ValueError, match="grid dimensions must be integers"):
         reactor_2d.Grid2D(c, nr=2.5, nz=10)
+
+
+def test_gas_reactions_reject_nonfinite_temperature():
+    with pytest.raises(ValueError, match="reaction temperature must be positive and finite"):
+        gas_phase.wgs_equilibrium_constant(float("nan"))
+    with pytest.raises(ValueError, match="reaction temperature must be positive and finite"):
+        gas_phase.reaction_rates({}, 0)
 
 
 def test_partition_conserves_elements():
