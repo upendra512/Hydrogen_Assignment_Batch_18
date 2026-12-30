@@ -122,6 +122,8 @@ def reaction_rates(concentrations: dict, T: float) -> list:
     """
     if not math.isfinite(T) or T <= 0:
         raise ValueError("reaction temperature must be positive and finite")
+    if any(not math.isfinite(float(value)) for value in concentrations.values()):
+        raise ValueError("reaction concentrations must be finite")
     rates = []
     for rx in REACTIONS:
         k = rx["A"] * math.exp(-rx["E"] / (R * max(T, 300.0)))
