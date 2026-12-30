@@ -91,7 +91,12 @@ def h_species(name: str, T: float) -> float:
 
 def h_gas_mixture(n: dict, T: float) -> float:
     """Total enthalpy [J/s] of a gas stream given molar flows n [mol/s]."""
-    return sum(n_i * h_species(name, T) for name, n_i in n.items() if n_i > 0.0)
+    for name, n_i in n.items():
+        if name not in SPECIES:
+            raise ValueError(f"unknown species in gas mixture: {name}")
+        if not math.isfinite(float(n_i)) or n_i < 0:
+            raise ValueError("gas mixture flows must be nonnegative and finite")
+    return sum(n_i * h_species(name, T) for name, n_i in n.items())
 
 
 def mixture_mw(x: dict) -> float:

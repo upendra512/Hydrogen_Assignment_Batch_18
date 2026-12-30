@@ -19,7 +19,7 @@ from gasifier import reactor_1d
 from gasifier import reactor_2d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
-from gasifier.species import gas_density, h_species, mixture_mw, element_flows
+from gasifier.species import gas_density, h_species, mixture_mw, element_flows, h_gas_mixture
 
 
 def load_modified_case(tmp_path, update):
@@ -188,6 +188,8 @@ def test_gas_reactions_reject_nonfinite_temperature():
         gas_phase.reaction_rates({}, 0)
     with pytest.raises(ValueError, match="concentrations must be finite"):
         gas_phase.reaction_rates({"CO": float("nan")}, 1200)
+    with pytest.raises(ValueError, match="gas mixture flows must be nonnegative and finite"):
+        h_gas_mixture({"CO": -1.0}, 1200)
 
 
 def test_validation_metrics_reject_out_of_range_probes():
