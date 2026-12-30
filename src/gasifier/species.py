@@ -96,8 +96,10 @@ def h_gas_mixture(n: dict, T: float) -> float:
 
 def mixture_mw(x: dict) -> float:
     """Mixture molar mass [kg/mol] from mole fractions x."""
-    if not x or any(float(fraction) < 0 for fraction in x.values()):
+    if not x or any(not math.isfinite(float(fraction)) or float(fraction) < 0 for fraction in x.values()):
         raise ValueError("mole fractions must be nonempty and nonnegative")
+    if any(name not in SPECIES for name in x):
+        raise ValueError("mole fractions contain an unknown species")
     if not math.isclose(sum(float(fraction) for fraction in x.values()), 1.0, abs_tol=1e-6):
         raise ValueError("mole fractions must sum to one")
     return sum(x[name] * SPECIES[name].mw for name in x)

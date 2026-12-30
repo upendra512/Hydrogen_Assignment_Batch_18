@@ -105,6 +105,10 @@ def test_case_rejects_nonpositive_heating_value(tmp_path):
 def test_mixture_mw_rejects_unscaled_fractions():
     with pytest.raises(ValueError, match="mole fractions must sum to one"):
         mixture_mw({"O2": 0.5, "N2": 0.4})
+    with pytest.raises(ValueError, match="unknown species"):
+        mixture_mw({"Xe": 1.0})
+    with pytest.raises(ValueError, match="nonempty and nonnegative"):
+        mixture_mw({"O2": float("nan")})
 
 
 def test_gas_density_rejects_nonphysical_state():
