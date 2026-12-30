@@ -125,7 +125,13 @@ def element_flows(n: dict, char_mol_s: float = 0.0) -> dict:
     """
     out = {"C": 0.0, "H": 0.0, "O": 0.0, "N": 0.0, "Ar": 0.0}
     for name, n_i in n.items():
+        if name not in SPECIES:
+            raise ValueError(f"unknown species in element flow: {name}")
+        if not math.isfinite(float(n_i)) or n_i < 0:
+            raise ValueError("element flows must be nonnegative and finite")
         for el, count in SPECIES[name].atoms.items():
             out[el] += n_i * count
+    if not math.isfinite(float(char_mol_s)) or char_mol_s < 0:
+        raise ValueError("char flow must be nonnegative and finite")
     out["C"] += char_mol_s
     return out

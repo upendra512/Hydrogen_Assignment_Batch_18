@@ -19,7 +19,7 @@ from gasifier import reactor_1d
 from gasifier import reactor_2d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
-from gasifier.species import gas_density, h_species, mixture_mw
+from gasifier.species import gas_density, h_species, mixture_mw, element_flows
 
 
 def load_modified_case(tmp_path, update):
@@ -109,6 +109,10 @@ def test_mixture_mw_rejects_unscaled_fractions():
         mixture_mw({"Xe": 1.0})
     with pytest.raises(ValueError, match="nonempty and nonnegative"):
         mixture_mw({"O2": float("nan")})
+    with pytest.raises(ValueError, match="unknown species"):
+        element_flows({"Xe": 1.0})
+    with pytest.raises(ValueError, match="nonnegative and finite"):
+        element_flows({"O2": -1.0})
 
 
 def test_gas_density_rejects_nonphysical_state():
