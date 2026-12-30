@@ -75,6 +75,9 @@ def _stream_weights(grid: Grid2D, inner: float, outer: float | None,
     Partial cells are fractionally filled by the inlet stream. This avoids a
     grid-dependent jump in nozzle area when the mesh is refined.
     """
+    radii = (inner,) if outer is None else (inner, outer)
+    if not all(np.isfinite(value) for value in (*radii, background)):
+        raise ValueError("injector radii and background must be finite")
     if not 0.0 < background < 1.0:
         raise ValueError("inlet_background_fraction must be between 0 and 1")
     if inner < 0 or inner >= grid.R or (outer is not None and not inner < outer <= grid.R):
