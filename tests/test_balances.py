@@ -172,6 +172,9 @@ def test_tier2_rejects_nonintegral_grid_dimensions():
     c = load_case()
     with pytest.raises(ValueError, match="grid dimensions must be integers"):
         reactor_2d.Grid2D(c, nr=2.5, nz=10)
+    grid = reactor_2d.Grid2D(c, nr=2, nz=2)
+    with pytest.raises(ValueError, match="finite values"):
+        grid.integrate_radially([[1.0, float("nan")], [1.0, 2.0]])
 
 
 def test_gas_reactions_reject_nonfinite_temperature():
