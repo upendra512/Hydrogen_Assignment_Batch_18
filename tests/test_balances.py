@@ -197,6 +197,8 @@ def test_gas_reactions_reject_nonfinite_temperature():
 def test_validation_metrics_reject_out_of_range_probes():
     with pytest.raises(ValueError, match="within model bounds"):
         pp.errors_against_experiment([0, 1], [0, 1], [-0.1], [0])
+    with pytest.raises(ValueError, match="experimental coordinates must be strictly increasing"):
+        pp.errors_against_experiment([0, 1], [0, 1], [0.8, 0.2], [0, 1])
 
 
 def test_partition_conserves_elements():
