@@ -194,6 +194,10 @@ def partition(dm_daf: float, dm_char: float, y: dict) -> dict:
         raise ValueError("devolatilising mass must be nonnegative and finite")
     if not math.isfinite(dm_char) or dm_char < 0 or dm_char > dm_daf:
         raise ValueError("char mass must lie between zero and devolatilising mass")
+    required = ("C", "H", "O", "N")
+    if any(element not in y or not math.isfinite(float(y[element])) or y[element] < 0
+           for element in required):
+        raise ValueError("daf fractions must contain nonnegative finite C, H, O, and N")
     if dm_daf == 0.0:
         return {"gases": {}, "soot_C_kg": 0.0}
 

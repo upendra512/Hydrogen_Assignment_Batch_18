@@ -147,6 +147,8 @@ def test_volatile_partition_rejects_impossible_mass_splits():
         devol.partition(-1.0, 0.0, fractions)
     with pytest.raises(ValueError, match="char mass must lie between"):
         devol.partition(1.0, 1.1, fractions)
+    with pytest.raises(ValueError, match="daf fractions"):
+        devol.partition(1.0, 0.2, {"C": 0.7, "H": float("nan"), "O": 0.2, "N": 0.1})
 
 
 def test_char_kinetics_reject_nonphysical_particle_states():
