@@ -196,6 +196,8 @@ def test_gas_reactions_reject_nonfinite_temperature():
         gas_phase.reaction_rates({}, 0)
     with pytest.raises(ValueError, match="concentrations must be finite"):
         gas_phase.reaction_rates({"CO": float("nan")}, 1200)
+    with pytest.raises(ValueError, match="unknown reaction species"):
+        gas_phase.reaction_rates({"Xe": 1.0}, 1200)
     with pytest.raises(ValueError, match="gas mixture flows must be nonnegative and finite"):
         h_gas_mixture({"CO": -1.0}, 1200)
 

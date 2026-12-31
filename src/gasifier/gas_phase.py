@@ -124,6 +124,10 @@ def reaction_rates(concentrations: dict, T: float) -> list:
         raise ValueError("reaction temperature must be positive and finite")
     if any(not math.isfinite(float(value)) for value in concentrations.values()):
         raise ValueError("reaction concentrations must be finite")
+    known_species = {"O2", "N2", "Ar", "H2", "H2O", "CO", "CO2", "CH4"}
+    unknown = set(concentrations) - known_species
+    if unknown:
+        raise ValueError(f"unknown reaction species: {', '.join(sorted(unknown))}")
     rates = []
     for rx in REACTIONS:
         k = rx["A"] * math.exp(-rx["E"] / (R * max(T, 300.0)))
