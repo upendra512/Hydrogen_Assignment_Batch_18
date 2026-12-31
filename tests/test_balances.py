@@ -154,6 +154,8 @@ def test_char_kinetics_reject_nonphysical_particle_states():
         char.diffusion_coefficient(1200, 1000, 0)
     with pytest.raises(ValueError, match="particle temperature must be positive and finite"):
         char.kinetic_coefficient("C_O2", -1)
+    with pytest.raises(ValueError, match="must be finite"):
+        char.char_reaction_rate("C_O2", 1200, 1100, 1e-5, float("nan"), 1.0)
 
 
 def test_validation_metrics_reject_malformed_series():

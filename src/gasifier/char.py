@@ -119,6 +119,8 @@ def char_reaction_rate(reaction: str, Tg: float, Tp: float, dp: float,
     TODO(char-area): implement a shrinking-core or constant-density model and
     show the difference. Cheap to do, easy to defend, good report material.
     """
+    if not all(math.isfinite(value) for value in (p_ox, area_m2)):
+        raise ValueError("oxidiser pressure and particle area must be finite")
     if p_ox <= 0.0 or area_m2 <= 0.0:
         return 0.0
     k_d = diffusion_coefficient(Tg, Tp, dp)
