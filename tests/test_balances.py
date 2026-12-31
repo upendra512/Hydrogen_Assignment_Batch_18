@@ -183,6 +183,8 @@ def test_tier2_rejects_nonintegral_grid_dimensions():
     grid = reactor_2d.Grid2D(c, nr=2, nz=2)
     with pytest.raises(ValueError, match="finite values"):
         grid.integrate_radially([[1.0, float("nan")], [1.0, 2.0]])
+    with pytest.raises(ValueError, match="first axis"):
+        grid.integrate_radially(1.0)
     with pytest.raises(ValueError, match="radii and background must be finite"):
         reactor_2d._stream_weights(grid, float("nan"), None, 0.2)
 

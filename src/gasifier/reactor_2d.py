@@ -61,7 +61,7 @@ class Grid2D:
     def integrate_radially(self, field: np.ndarray) -> np.ndarray:
         """Area-weighted radial average at each axial station."""
         a = np.asarray(field)
-        if a.shape[0] != self.nr:
+        if a.ndim == 0 or a.shape[0] != self.nr:
             raise ValueError("field's first axis must match the radial grid")
         if not np.all(np.isfinite(a)):
             raise ValueError("radial fields must contain only finite values")
