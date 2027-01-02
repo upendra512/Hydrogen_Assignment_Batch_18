@@ -100,7 +100,10 @@ def kinetic_coefficient(reaction: str, Tp: float) -> float:
     """k_s — the surface kinetic rate coefficient [kg/(m2 s Pa)]."""
     if not math.isfinite(Tp) or Tp <= 0:
         raise ValueError("particle temperature must be positive and finite")
-    rx = CHAR_REACTIONS[reaction]
+    try:
+        rx = CHAR_REACTIONS[reaction]
+    except KeyError as exc:
+        raise ValueError(f"unknown char reaction: {reaction}") from exc
     Tp = max(Tp, 300.0)
     return rx["A"] * (Tp ** rx["beta"]) * math.exp(-rx["E"] / (R * Tp))
 
