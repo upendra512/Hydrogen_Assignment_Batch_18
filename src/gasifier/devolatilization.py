@@ -150,6 +150,14 @@ SPLIT_ASSUMPTIONS = {
 }
 
 
+def validate_split_assumptions(assumptions: dict = SPLIT_ASSUMPTIONS) -> None:
+    oxygen_fraction = assumptions.get("oxygen_to_CO_fraction")
+    hydrogen_fraction = assumptions.get("h_fraction_to_CH4")
+    if any(not math.isfinite(float(value)) or value < 0.0 or value > 1.0
+           for value in (oxygen_fraction, hydrogen_fraction)):
+        raise ValueError("volatile split assumptions must be finite fractions between zero and one")
+
+
 def daf_fractions(case) -> dict:
     """Ultimate analysis renormalised to dry, ash-free mass fractions."""
     ult = case.raw["fuel"]["ultimate_wt_pct"]
@@ -194,6 +202,7 @@ def partition(dm_daf: float, dm_char: float, y: dict) -> dict:
         raise ValueError("devolatilising mass must be nonnegative and finite")
     if not math.isfinite(dm_char) or dm_char < 0 or dm_char > dm_daf:
         raise ValueError("char mass must lie between zero and devolatilising mass")
+    validate_split_assumptions()
     required = ("C", "H", "O", "N")
     if any(element not in y or not math.isfinite(float(y[element])) or y[element] < 0
            for element in required):

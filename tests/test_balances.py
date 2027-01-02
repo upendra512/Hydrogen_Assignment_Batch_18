@@ -149,6 +149,8 @@ def test_volatile_partition_rejects_impossible_mass_splits():
         devol.partition(1.0, 1.1, fractions)
     with pytest.raises(ValueError, match="daf fractions"):
         devol.partition(1.0, 0.2, {"C": 0.7, "H": float("nan"), "O": 0.2, "N": 0.1})
+    with pytest.raises(ValueError, match="volatile split assumptions"):
+        devol.validate_split_assumptions({"oxygen_to_CO_fraction": 1.1, "h_fraction_to_CH4": 0.5})
 
 
 def test_char_kinetics_reject_nonphysical_particle_states():
