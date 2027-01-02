@@ -120,6 +120,8 @@ def cold_gas_efficiency(result: dict) -> float:
 def exit_composition(result: dict, dry: bool = True) -> dict:
     """Exit syngas composition in vol %. Set dry=True to match how papers report."""
     out = {sp: float(result["moles"][sp][-1]) for sp in GAS_SPECIES}
+    if any(not np.isfinite(value) or value < 0.0 for value in out.values()):
+        raise ValueError("exit gas amounts must be nonnegative and finite")
     if dry:
         out.pop("H2O", None)
     total = sum(out.values())

@@ -19,7 +19,14 @@ from gasifier import reactor_1d
 from gasifier import reactor_2d
 from gasifier.config import load_case
 from gasifier import devolatilization as devol
-from gasifier.species import gas_density, h_species, mixture_mw, element_flows, h_gas_mixture
+from gasifier.species import (
+    GAS_SPECIES,
+    gas_density,
+    h_species,
+    mixture_mw,
+    element_flows,
+    h_gas_mixture,
+)
 
 
 def load_modified_case(tmp_path, update):
@@ -171,6 +178,13 @@ def test_validation_metrics_reject_malformed_series():
         pp.errors_against_experiment([0, 0], [0, 1], [0], [0])
     with pytest.raises(ValueError, match="finite values"):
         pp.errors_against_experiment([0, 1], [0, float("nan")], [0], [0])
+
+
+def test_exit_composition_rejects_nonphysical_amounts():
+    c = load_case()
+    result = {"moles": {sp: [0.0, -1.0 if sp == "CO" else 0.0] for sp in GAS_SPECIES}}
+    with pytest.raises(ValueError, match="exit gas amounts"):
+        pp.exit_composition(result)
 
 
 def test_case_loads():
