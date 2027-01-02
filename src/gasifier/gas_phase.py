@@ -122,8 +122,9 @@ def reaction_rates(concentrations: dict, T: float) -> list:
     """
     if not math.isfinite(T) or T <= 0:
         raise ValueError("reaction temperature must be positive and finite")
-    if any(not math.isfinite(float(value)) for value in concentrations.values()):
-        raise ValueError("reaction concentrations must be finite")
+    if any(not math.isfinite(float(value)) or float(value) < 0
+           for value in concentrations.values()):
+        raise ValueError("reaction concentrations must be nonnegative and finite")
     known_species = {"O2", "N2", "Ar", "H2", "H2O", "CO", "CO2", "CH4"}
     unknown = set(concentrations) - known_species
     if unknown:
@@ -133,7 +134,7 @@ def reaction_rates(concentrations: dict, T: float) -> list:
         k = rx["A"] * math.exp(-rx["E"] / (R * max(T, 300.0)))
         rate = k
         for sp, order in rx["orders"].items():
-            c = max(concentrations.get(sp, 0.0), 0.0)
+            c = concentrations.get(sp, 0.0)
             rate *= c ** order
 
         if rx["reversible"] and rx["name"] == "G3_water_gas_shift":
