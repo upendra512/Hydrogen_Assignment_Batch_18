@@ -112,7 +112,7 @@ def wgs_equilibrium_constant(T: float) -> float:
     """
     if not math.isfinite(T) or T <= 0:
         raise ValueError("reaction temperature must be positive and finite")
-    return math.exp(4577.8 / T - 4.33)
+    return math.exp(4577.8 / max(T, 300.0) - 4.33)
 
 
 def reaction_rates(concentrations: dict, T: float) -> list:
